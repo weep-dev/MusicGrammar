@@ -203,24 +203,40 @@ Diretório destinado aos arquivos MIDI e WAV gerados.
 
 ---
 
+
 # 4. Instalação
 
-As instruções abaixo consideram o ambiente Windows utilizando PowerShell.
+A MusicLang foi desenvolvida em Python e utiliza ferramentas multiplataforma. Sua instalação pode ser realizada tanto no Windows quanto em distribuições Linux.
+
+As instruções abaixo apresentam os procedimentos para Windows e Ubuntu/Debian.
 
 ## 4.1. Pré-requisitos
 
+Antes de instalar o projeto, verifique se possui:
+
+| Tecnologia | Versão utilizada no desenvolvimento |
+|---|---|
+| Python | 3.12.7 |
+| Java | 24.0.1 |
+| ANTLR | 4.13.2 |
+
+Também são utilizadas as bibliotecas Python:
+
+- antlr4-python3-runtime
+- pretty_midi
+- pygame
+
+Para reprodução e síntese de áudio, o projeto utiliza FluidSynth e arquivos SoundFont.
+
+## 4.2. Instalação no Windows
+
+### Pré-requisitos
+
 Instale:
 
-1. Python 3.12 ou superior compatível com as dependências do projeto.
-2. Java (JDK ou JRE) para executar o ANTLR.
+1. Python 3.12 ou superior compatível.
+2. Java (JDK ou JRE).
 3. Visual Studio Code (opcional).
-4. Git (opcional).
-
-O projeto foi desenvolvido e testado utilizando:
-
-- Python 3.12.7.
-- Java 24.0.1.
-- ANTLR 4.13.2.
 
 Verifique as instalações:
 
@@ -229,9 +245,9 @@ python --version
 java -version
 ```
 
-## 4.2. Criar o ambiente virtual
+### Criar ambiente virtual
 
-Na raiz do projeto, execute:
+Na raiz do projeto:
 
 ```powershell
 python -m venv .venv
@@ -249,15 +265,13 @@ Caso o PowerShell bloqueie a ativação:
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 ```
 
-Depois, ative novamente:
+Execute novamente:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
 ```
 
-## 4.3. Instalar as dependências
-
-Com o ambiente virtual ativado:
+### Instalar dependências
 
 ```powershell
 python -m pip install --upgrade pip
@@ -267,17 +281,15 @@ pip install pretty_midi
 pip install pygame==2.6.1
 ```
 
-## 4.4. Configurar o ANTLR
+### Configurar o ANTLR
 
-O projeto utiliza ANTLR 4.13.2.
-
-O arquivo JAR deve estar disponível em:
+O arquivo ANTLR deve estar disponível em:
 
 ```text
 tools/antlr-4.13.2-complete.jar
 ```
 
-Para gerar os arquivos Python da gramática:
+Gere os arquivos Python:
 
 ```powershell
 java -jar .\tools\antlr-4.13.2-complete.jar `
@@ -289,34 +301,174 @@ java -jar .\tools\antlr-4.13.2-complete.jar `
     .\grammar\MusicLang.g4
 ```
 
-Esse comando gera:
+### Configurar o FluidSynth
 
-- Lexer.
-- Parser.
-- Visitor.
-- Arquivos auxiliares do ANTLR.
+O projeto utiliza o FluidSynth para síntese de áudio.
 
-**Importante:** sempre que a gramática for modificada, é necessário executar novamente esse comando para atualizar os arquivos gerados.
-
-## 4.5. Configurar o FluidSynth
-
-O FluidSynth é utilizado para sintetizar os instrumentos musicais.
-
-O executável utilizado pelo projeto está em:
+O executável utilizado no ambiente Windows está em:
 
 ```text
 tools/fluidsynth/fluidsynth-v2.6.3-win10-x64-cpp11/bin/fluidsynth.exe
 ```
 
-Também é necessário disponibilizar um arquivo SoundFont.
-
-O projeto utiliza:
+O SoundFont utilizado é:
 
 ```text
 assets/soundfonts/GeneralUser-GS.sf2
 ```
 
-O SoundFont contém os timbres utilizados para reproduzir instrumentos como piano, violino, guitarra, flauta e trompete.
+---
+
+## 4.3. Instalação no Linux
+
+As instruções desta seção utilizam Ubuntu e Debian como referência. Em outras distribuições, os nomes dos pacotes e comandos de instalação podem variar.
+
+### Instalar pré-requisitos
+
+Abra o terminal e execute:
+
+```bash
+sudo apt update
+
+sudo apt install -y \
+    python3 \
+    python3-pip \
+    python3-venv \
+    python3-tk \
+    openjdk-21-jre \
+    fluidsynth \
+    fluid-soundfont-gm
+```
+
+Esses pacotes instalam:
+
+- Python 3.
+- Gerenciador de pacotes pip.
+- Suporte a ambientes virtuais.
+- Tkinter para a interface gráfica.
+- Java para execução do ANTLR.
+- FluidSynth para síntese de áudio.
+- SoundFont General MIDI.
+
+Verifique as instalações:
+
+```bash
+python3 --version
+java -version
+fluidsynth --version
+```
+
+### Obter o projeto
+
+Clone o repositório ou copie a pasta do projeto para o computador.
+
+Entre na pasta:
+
+```bash
+cd MusicGrammar
+```
+
+### Criar ambiente virtual
+
+```bash
+python3 -m venv .venv
+```
+
+Ative o ambiente:
+
+```bash
+source .venv/bin/activate
+```
+
+Com o ambiente ativado, o terminal deverá indicar o ambiente virtual no início da linha de comando.
+
+### Instalar dependências Python
+
+```bash
+python -m pip install --upgrade pip
+
+pip install antlr4-python3-runtime==4.13.2
+pip install pretty_midi
+pip install pygame==2.6.1
+```
+
+### Configurar o ANTLR
+
+O arquivo `antlr-4.13.2-complete.jar` pode continuar na pasta `tools/`.
+
+Gere os arquivos Python:
+
+```bash
+java -jar ./tools/antlr-4.13.2-complete.jar \
+    -Dlanguage=Python3 \
+    -visitor \
+    -no-listener \
+    -Xexact-output-dir \
+    -o ./src/generated \
+    ./grammar/MusicLang.g4
+```
+
+### Configurar o FluidSynth
+
+No Linux, o FluidSynth pode ser instalado diretamente pelo gerenciador de pacotes.
+
+Verifique se está disponível:
+
+```bash
+which fluidsynth
+```
+
+O comando deverá retornar o caminho do executável, geralmente:
+
+```text
+/usr/bin/fluidsynth
+```
+
+O SoundFont instalado pelo pacote `fluid-soundfont-gm` pode ser localizado com:
+
+```bash
+find /usr/share/sounds -name "*.sf2"
+```
+
+O projeto também pode utilizar o arquivo `GeneralUser-GS.sf2`, caso ele esteja disponível em:
+
+```text
+assets/soundfonts/GeneralUser-GS.sf2
+```
+
+**Observação:** caso o projeto esteja configurado para procurar exclusivamente o executável FluidSynth dentro da pasta `tools/`, será necessário adaptar essa configuração para localizar o executável instalado no sistema.
+
+---
+
+## 4.4. Gerar novamente os arquivos da gramática
+
+Esse procedimento é válido tanto para Windows quanto para Linux.
+
+Sempre que o arquivo `grammar/MusicLang.g4` for modificado, é necessário gerar novamente os arquivos do ANTLR.
+
+Windows:
+
+```powershell
+java -jar .\tools\antlr-4.13.2-complete.jar `
+    -Dlanguage=Python3 `
+    -visitor `
+    -no-listener `
+    -Xexact-output-dir `
+    -o .\src\generated `
+    .\grammar\MusicLang.g4
+```
+
+Linux:
+
+```bash
+java -jar ./tools/antlr-4.13.2-complete.jar \
+    -Dlanguage=Python3 \
+    -visitor \
+    -no-listener \
+    -Xexact-output-dir \
+    -o ./src/generated \
+    ./grammar/MusicLang.g4
+```
 
 ---
 
@@ -1185,32 +1337,19 @@ O programa configura o ambiente musical, declara variáveis, cria sequências, e
 
 # 13. Executando arquivos .music
 
-Os programas MusicLang utilizam a extensão:
+Os programas da MusicLang utilizam a extensão `.music`.
 
-```text
-.music
-```
+Os arquivos podem ser criados em qualquer editor de texto, incluindo o Visual Studio Code.
 
 ## 13.1. Criando um arquivo
 
-É possível criar arquivos `.music` utilizando qualquer editor de texto.
-
-No Visual Studio Code:
-
-1. Abra a pasta do projeto.
-2. Crie um novo arquivo.
-3. Escreva o código MusicLang.
-4. Salve com a extensão `.music`.
-
-Exemplo:
+Crie um arquivo chamado:
 
 ```text
-examples/minha_musica.music
+examples/primeira_musica.music
 ```
 
-## 13.2. Primeiro programa
-
-Crie o arquivo `examples/primeira_musica.music`:
+Escreva o seguinte código:
 
 ```music
 tempo 120
@@ -1227,23 +1366,173 @@ $melodia = (
 $melodia
 ```
 
-## 13.3. Executar pelo terminal
+Salve o arquivo.
 
-Na raiz do projeto:
+## 13.2. Executar no Windows
+
+Ative o ambiente virtual:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+Execute:
 
 ```powershell
 python .\src\main.py .\examples\primeira_musica.music
 ```
 
-O compilador executará as etapas de análise e interpretação.
+## 13.3. Executar no Linux
 
-A saída apresenta:
+Ative o ambiente virtual:
 
-- Resultado da análise léxica.
-- Resultado da análise sintática.
-- Resultado da análise semântica.
-- Representação da AST.
-- Eventos musicais gerados.
+```bash
+source .venv/bin/activate
+```
+
+Execute:
+
+```bash
+python ./src/main.py ./examples/primeira_musica.music
+```
+
+## 13.4. Opções de execução
+
+As opções disponíveis são as mesmas nos dois sistemas operacionais.
+
+| Opção | Descrição |
+|---|---|
+| `--play` | Reproduz a música |
+| `--gui` | Abre a interface gráfica |
+| `--midi` | Exporta a composição para MIDI |
+| `--wav` | Exporta a composição para WAV |
+| `--soundfont` | Indica o arquivo SoundFont utilizado |
+
+### Reprodução
+
+Windows:
+
+```powershell
+python .\src\main.py .\examples\primeira_musica.music --play
+```
+
+Linux:
+
+```bash
+python ./src/main.py ./examples/primeira_musica.music --play
+```
+
+### Interface gráfica
+
+Windows:
+
+```powershell
+python .\src\main.py .\examples\primeira_musica.music --gui
+```
+
+Linux:
+
+```bash
+python ./src/main.py ./examples/primeira_musica.music --gui
+```
+
+No Linux, é necessário possuir um ambiente gráfico e o pacote `python3-tk` instalado.
+
+### Exportar MIDI
+
+Windows:
+
+```powershell
+python .\src\main.py .\examples\primeira_musica.music --midi
+```
+
+Linux:
+
+```bash
+python ./src/main.py ./examples/primeira_musica.music --midi
+```
+
+### Exportar WAV
+
+Windows:
+
+```powershell
+python .\src\main.py .\examples\primeira_musica.music --wav
+```
+
+Linux:
+
+```bash
+python ./src/main.py ./examples/primeira_musica.music --wav
+```
+
+### Exportar com caminho personalizado
+
+Linux:
+
+```bash
+python ./src/main.py ./examples/primeira_musica.music \
+    --midi ./output/minha_musica.mid \
+    --wav ./output/minha_musica.wav
+```
+
+Windows:
+
+```powershell
+python .\src\main.py .\examples\primeira_musica.music `
+    --midi .\output\minha_musica.mid `
+    --wav .\output\minha_musica.wav
+```
+
+---
+
+## 13.5. Executar os testes
+
+Com o ambiente virtual ativado:
+
+Windows:
+
+```powershell
+python -m pytest
+```
+
+Linux:
+
+```bash
+python -m pytest
+```
+
+Caso o pytest não esteja instalado:
+
+```bash
+pip install pytest
+```
+
+---
+
+## 13.6. Encerrar o ambiente virtual
+
+Para sair do ambiente virtual em qualquer sistema:
+
+```bash
+deactivate
+```
+
+---
+
+## 13.7. Observações sobre compatibilidade
+
+A MusicLang utiliza Python e ANTLR, permitindo que a maior parte do compilador funcione em diferentes sistemas operacionais.
+
+Entretanto, alguns componentes podem depender de configurações específicas:
+
+- O caminho do executável FluidSynth deve ser configurado de acordo com o sistema operacional.
+- Os caminhos dos arquivos devem utilizar recursos multiplataforma, preferencialmente `pathlib`.
+- A abertura automática de arquivos de áudio deve considerar o sistema operacional.
+- No Linux, a interface Tkinter necessita de um ambiente gráfico.
+- A reprodução de áudio pode depender da configuração do servidor de som do sistema.
+
+O objetivo é manter uma única implementação da linguagem, com a mesma gramática, AST, análise semântica e interpretador em Windows e Linux.
 
 ---
 
