@@ -1,0 +1,4 @@
+string nome = "Ana"
+if (nome > 10) {
+    vol 50
+}

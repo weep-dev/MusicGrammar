@@ -1,0 +1,4 @@
+if (1 > 0) {
+    int local = 10
+}
+local = 20

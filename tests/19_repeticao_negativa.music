@@ -1,0 +1,2 @@
+$melodia = (C4:1 D4:1)
+$melodia * -2

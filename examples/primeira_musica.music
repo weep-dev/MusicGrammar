@@ -1,0 +1,21 @@
+tempo 120
+instr piano
+vol 80
+
+int repeticoes = 2
+float velocidade = 1.5
+string titulo = "Minha primeira musica"
+
+$melodia = (C4:1 D4:1 E4:1 F4:2)
+
+if (repeticoes > 0) {
+    $melodia * repeticoes
+} else {
+    G4:2
+}
+
+while (repeticoes > 0) {
+    instr violin
+    $melodia
+    repeticoes = repeticoes - 1
+}
