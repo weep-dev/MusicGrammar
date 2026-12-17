@@ -1,0 +1,7 @@
+parallel {
+    track lead {
+        instr instrumento_inexistente
+        vol 80
+        C5:1
+    }
+}

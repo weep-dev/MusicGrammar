@@ -81,6 +81,9 @@ class NoteNode(ASTNode):
     octave: int | None = None
     duration: float = 1.0
 
+@dataclass
+class RestNode(ASTNode):
+    duration: float = 1.0
 
 @dataclass
 class MusicVariableNode(ASTNode):
@@ -127,6 +130,14 @@ class VolumeNode(ASTNode):
 @dataclass
 class SoundfontNode(ASTNode):
     soundfont: str = ""
+
+
+@dataclass
+class TrackNode(ASTNode):
+    name: str = ""
+    instrument: str = "piano"
+    volume: Any = 80
+    elements: list = field(default_factory=list)
 
 
 @dataclass

@@ -46,6 +46,8 @@ class MusicLangInterpreter:
         "cello": 42,
         "trumpet": 56,
         "flute": 73,
+        "clarinet": 71,
+        "acoustic_bass": 32,
     }
 
     def __init__(self):
@@ -131,9 +133,7 @@ class MusicLangInterpreter:
                 self._play_music_element(element)
 
         elif isinstance(node, ParallelNode):
-            raise MusicLangRuntimeError(
-                "Execução paralela será implementada na próxima versão."
-            )
+            self._execute_parallel(node)
 
         elif isinstance(node, SoundfontNode):
             pass
@@ -145,6 +145,33 @@ class MusicLangInterpreter:
             raise MusicLangRuntimeError(
                 f"Instrução não suportada: {type(node).__name__}"
             )
+
+
+    def _execute_parallel(self, node):
+        """Executa cada pista a partir do mesmo instante inicial."""
+        if not node.tracks:
+            return
+
+        parallel_start = self.current_time
+        parallel_end = parallel_start
+
+        previous_instrument = self.instrument
+        previous_volume = self.volume
+
+        try:
+            for track in node.tracks:
+                self.current_time = parallel_start
+                self.instrument = track.instrument
+                self.volume = self._evaluate(track.volume)
+
+                for element in track.elements:
+                    self._play_music_element(element)
+
+                parallel_end = max(parallel_end, self.current_time)
+        finally:
+            self.instrument = previous_instrument
+            self.volume = previous_volume
+            self.current_time = parallel_end
 
     def _execute_block(self, block):
         self._execute_statements(block.statements)
@@ -226,9 +253,10 @@ class MusicLangInterpreter:
             f"Expressão não suportada: {type(node).__name__}"
         )
 
+    
     def _flatten_music(self, node):
 
-        if isinstance(node, NoteNode):
+        if isinstance(node, (NoteNode, RestNode)):
             return [node]
 
         if isinstance(node, MusicVariableNode):
@@ -267,10 +295,28 @@ class MusicLangInterpreter:
             f"Elemento musical não suportado: {type(node).__name__}"
         )
 
+
+    
     def _play_music_element(self, node):
 
         if isinstance(node, NoteNode):
             self._add_note_event(node)
+
+        elif isinstance(node, RestNode):
+            if self.tempo <= 0:
+                raise MusicLangRuntimeError(
+                    "O BPM precisa ser maior que zero."
+                )
+
+            if node.duration < 0:
+                raise MusicLangRuntimeError(
+                    "A duração da pausa não pode ser negativa."
+                )
+
+            # A pausa não gera evento MIDI.
+            # Apenas avança o relógio musical.
+            duration_seconds = node.duration * (60.0 / self.tempo)
+            self.current_time += duration_seconds
 
         elif isinstance(node, MusicVariableNode):
             if node.name not in self.music_variables:
@@ -278,8 +324,8 @@ class MusicLangInterpreter:
                     f"Variável musical '{node.name}' não declarada."
                 )
 
-            for note in self.music_variables[node.name]:
-                self._add_note_event(note)
+            for element in self.music_variables[node.name]:
+                self._play_music_element(element)
 
         elif isinstance(node, SequenceNode):
             for element in node.elements:
@@ -308,6 +354,7 @@ class MusicLangInterpreter:
             raise MusicLangRuntimeError(
                 f"Elemento musical não suportado: {type(node).__name__}"
             )
+
 
     def _add_note_event(self, note):
 

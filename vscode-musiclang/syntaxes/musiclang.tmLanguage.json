@@ -1,4 +1,3 @@
-
 {
   "scopeName": "source.musiclang",
   "patterns": [
@@ -80,7 +79,7 @@
       "patterns": [
         {
           "name": "keyword.control.musiclang",
-          "match": "\\b(if|else|while|parallel)\\b"
+          "match": "\\b(if|else|while|parallel|track)\\b"
         },
         {
           "name": "keyword.other.musiclang",
@@ -120,7 +119,7 @@
       "patterns": [
         {
           "name": "constant.language.instrument.musiclang",
-          "match": "\\b(piano|electric_piano|guitar|violin|viola|cello|trumpet|flute)\\b"
+          "match": "\\b(piano|electric_piano|guitar|violin|viola|cello|trumpet|flute|clarinet|acoustic_bass)\\b"
         }
       ]
     }

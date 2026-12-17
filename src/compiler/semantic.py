@@ -1,4 +1,4 @@
-﻿from dataclasses import dataclass, field
+from dataclasses import dataclass, field
 
 from compiler.ast_nodes import *
 
@@ -12,6 +12,8 @@ INSTRUMENTS = {
     "cello": 42,
     "trumpet": 56,
     "flute": 73,
+    "clarinet": 71,
+    "acoustic_bass": 32,
 }
 
 
@@ -105,8 +107,7 @@ class MusicLangSemanticAnalyzer:
                 self._check_music_element(element)
 
         elif isinstance(node, ParallelNode):
-            for track in node.tracks:
-                self._check_music_element(track)
+            self._analyze_parallel(node)
 
         elif isinstance(node, BlockNode):
             self._analyze_block(node)
@@ -116,6 +117,52 @@ class MusicLangSemanticAnalyzer:
                 getattr(node, "line", 0),
                 f"Instrução não reconhecida: {type(node).__name__}."
             )
+
+
+    def _analyze_parallel(self, node):
+        if not node.tracks:
+            self._error(node.line, "O bloco parallel precisa ter ao menos uma pista.")
+            return
+
+        track_names = set()
+
+        for track in node.tracks:
+            if track.name in track_names:
+                self._error(
+                    track.line,
+                    f"A pista '{track.name}' está duplicada neste bloco parallel."
+                )
+            track_names.add(track.name)
+
+            if track.instrument.isdigit():
+                code = int(track.instrument)
+                if not 0 <= code <= 127:
+                    self._error(
+                        track.line,
+                        f"Código de instrumento GM inválido: {code}."
+                    )
+            elif track.instrument not in INSTRUMENTS:
+                self._error(
+                    track.line,
+                    f"Instrumento '{track.instrument}' não reconhecido."
+                )
+
+            volume_type = self._infer_expression(track.volume)
+            if volume_type not in ("int", "float", "unknown"):
+                self._error(
+                    track.line,
+                    f"O volume da pista '{track.name}' precisa ser numérico."
+                )
+
+            volume_value = self._constant_value(track.volume)
+            if volume_value is not None and not 0 <= volume_value <= 100:
+                self._error(
+                    track.line,
+                    f"O volume da pista '{track.name}' precisa estar entre 0 e 100."
+                )
+
+            for element in track.elements:
+                self._check_music_element(element)
 
     def _analyze_declaration(self, node):
         name = node.name
@@ -395,6 +442,13 @@ class MusicLangSemanticAnalyzer:
         if isinstance(node, NoteNode):
             self._check_note(node)
 
+        elif isinstance(node, RestNode):
+            if node.duration <= 0:
+                self._error(
+                    node.line,
+                    "A duração de uma pausa precisa ser maior que zero."
+                )
+
         elif isinstance(node, MusicVariableNode):
             if self.scope.find_music_variable(node.name) is None:
                 self._error(
@@ -431,6 +485,7 @@ class MusicLangSemanticAnalyzer:
                 f"Elemento musical não reconhecido: "
                 f"{type(node).__name__}."
             )
+
 
     def _check_note(self, node):
         if node.note not in "CDEFGAB":

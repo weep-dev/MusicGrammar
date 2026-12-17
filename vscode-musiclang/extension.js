@@ -9,7 +9,9 @@ const INSTRUMENTS = [
     "viola",
     "cello",
     "trumpet",
-    "flute"
+    "flute",
+    "clarinet",
+    "acoustic_bass"
 ];
 
 const KEYWORDS = [
@@ -54,6 +56,13 @@ const KEYWORDS = [
         detail: "Estrutura de execução paralela",
         insertText: new vscode.SnippetString(
             "parallel {\n\t$0\n}"
+        )
+    },
+    {
+        label: "track",
+        detail: "Declara uma pista musical independente",
+        insertText: new vscode.SnippetString(
+            "track ${1:nome} {\n\tinstr ${2:piano}\n\tvol ${3:80}\n\t${4:C4:1 D4:1 E4:1}\n}"
         )
     }
 ];

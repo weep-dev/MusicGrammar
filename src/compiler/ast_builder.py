@@ -1,4 +1,5 @@
-﻿from generated.MusicLangVisitor import MusicLangVisitor
+﻿
+from generated.MusicLangVisitor import MusicLangVisitor
 
 from compiler.ast_nodes import *
 
@@ -123,7 +124,16 @@ class MusicLangASTBuilder(MusicLangVisitor):
 
     def visitMusicAtom(self, ctx):
         if ctx.NOTE():
-            return self._build_note(ctx.NOTE().getText(), ctx.start.line)
+            return self._build_note(
+                ctx.NOTE().getText(),
+                ctx.start.line
+            )
+
+        if ctx.REST():
+            return self._build_rest(
+                ctx.REST().getText(),
+                ctx.start.line
+            )
 
         if ctx.MUSIC_ID():
             return MusicVariableNode(
@@ -143,9 +153,22 @@ class MusicLangASTBuilder(MusicLangVisitor):
         return ParallelNode(
             line=ctx.start.line,
             tracks=[
-                self.visit(element)
-                for element in ctx.musicExpression()
+                self.visit(track)
+                for track in ctx.trackDeclaration()
             ]
+        )
+
+    def visitTrackDeclaration(self, ctx):
+        instrument_node = self.visit(ctx.instrumentStatement())
+        volume_node = self.visit(ctx.volumeStatement())
+        playback_node = self.visit(ctx.musicPlayback())
+
+        return TrackNode(
+            line=ctx.start.line,
+            name=ctx.ID().getText(),
+            instrument=instrument_node.instrument,
+            volume=volume_node.value,
+            elements=playback_node.elements
         )
 
     def visitCondition(self, ctx):
@@ -259,5 +282,15 @@ class MusicLangASTBuilder(MusicLangVisitor):
             note=note_letter,
             accidental=accidental,
             octave=octave,
+            duration=duration
+        )
+
+    def _build_rest(self, text, line):
+        _, separator, duration_part = text.partition(":")
+
+        duration = float(duration_part) if separator else 1.0
+
+        return RestNode(
+            line=line,
             duration=duration
         )

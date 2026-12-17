@@ -1,0 +1,14 @@
+tempo 138
+instr electric_piano
+vol 90
+
+
+$frase1 = (F4:1 Ab4:0.75 F4:0.5 F4:0.25 Bb4:0.5 F4:0.5 Eb4:0.5)
+$frase2 = (F4:1 C5:0.75 F4:0.5 F4:0.25 Db5:0.5 C5:0.5 Ab4:0.5)
+$frase3 = (F4:0.5 C5:0.5 F5:0.5 F4:0.25 Eb4:0.5 Eb4:0.25 C4:0.5 G4:0.5 F4:2.5)
+
+
+
+$frase1
+$frase2
+$frase3

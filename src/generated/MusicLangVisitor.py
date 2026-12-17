@@ -99,6 +99,11 @@ class MusicLangVisitor(ParseTreeVisitor):
         return self.visitChildren(ctx)
 
 
+    # Visit a parse tree produced by MusicLangParser#trackDeclaration.
+    def visitTrackDeclaration(self, ctx:MusicLangParser.TrackDeclarationContext):
+        return self.visitChildren(ctx)
+
+
     # Visit a parse tree produced by MusicLangParser#condition.
     def visitCondition(self, ctx:MusicLangParser.ConditionContext):
         return self.visitChildren(ctx)

@@ -1,4 +1,4 @@
-﻿grammar MusicLang;
+grammar MusicLang;
 
 program
     : statement* EOF
@@ -89,7 +89,15 @@ musicAtom
 
 // Execução paralela de sequências
 parallelStatement
-    : 'parallel' '{' musicExpression+ '}'
+    : 'parallel' '{' trackDeclaration+ '}'
+    ;
+
+trackDeclaration
+    : 'track' ID '{'
+        instrumentStatement
+        volumeStatement
+        musicPlayback
+      '}'
     ;
 
 // Expressões e operações

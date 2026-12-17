@@ -642,7 +642,7 @@ A MusicLang possui dois grupos principais de instruções:
 | `vol` | Define o volume |
 | `use soundfont` | Declara uma configuração de SoundFont |
 | `default` | Representa o SoundFont padrão |
-| `parallel` | Declara uma estrutura de pistas paralelas na gramática |
+| `parallel` / `track` | Executa pistas musicais simultâneas com instrumentos e volumes independentes |
 
 ## 6.2. Identificadores
 
@@ -785,7 +785,15 @@ musicAtom
     ;
 
 parallelStatement
-    : 'parallel' '{' musicExpression+ '}'
+    : 'parallel' '{' trackDeclaration+ '}'
+    ;
+
+trackDeclaration
+    : 'track' ID '{'
+        instrumentStatement
+        volumeStatement
+        musicPlayback
+      '}'
     ;
 
 condition
@@ -1271,15 +1279,26 @@ A quantidade de repetições deve ser não negativa.
 
 ## 11.5. Pistas paralelas
 
-A gramática possui uma estrutura destinada à representação de elementos musicais paralelos:
+O bloco `parallel` reúne uma ou mais pistas independentes. Cada `track` possui um nome, instrumento, volume e sequência musical. Todas as pistas começam no mesmo instante; as notas de cada pista avançam sequencialmente.
 
 ```music
 parallel {
-    C4:1 D4:1 E4:1
+    track clarinet {
+        instr clarinet
+        vol 85
+        C5:0.5 E5:0.5 G5:1
+    }
+
+    track bass {
+        instr acoustic_bass
+        vol 90
+        C2:1 G2:1 C3:1
+    }
 }
 ```
 
-Entretanto, a execução de pistas paralelas ainda não está implementada no interpretador atual. Portanto, essa construção não deve ser considerada um recurso operacional da versão atual.
+O BPM é compartilhado pelo programa. Instrumento e volume são configurados individualmente em cada pista. Na exportação, os eventos são reunidos em um único MIDI, com instrumentos separados.
+
 
 ---
 
@@ -1837,7 +1856,7 @@ A MusicLang está em desenvolvimento. Alguns recursos já estão implementados e
 | Interface gráfica | Implementada |
 | Syntax Highlighting | Implementado na extensão |
 | Autocomplete | Implementado na extensão |
-| Execução de pistas paralelas | Pendente |
+| Execução de pistas paralelas | Implementada com `parallel` e `track` |
 | Integração completa de SoundFont no interpretador | Pendente |
 | Suporte completo a pausas musicais | Em desenvolvimento |
 
@@ -1855,3 +1874,36 @@ Projeto acadêmico desenvolvido como uma implementação de Linguagem de Domíni
 ---
 
 **MusicLang — Transformando música em código.** 🎼
+
+## Execução paralela com múltiplas pistas
+
+O MusicLang permite organizar uma composição em um bloco `parallel`. Cada pista (`track`) define seu próprio instrumento, volume e sequência de notas. Todas as pistas começam no mesmo instante; dentro de cada pista, as notas são executadas sequencialmente.
+
+```music
+tempo 140
+
+parallel {
+    track clarinet {
+        instr clarinet
+        vol 85
+        C5:0.5 E5:0.5 G5:1
+    }
+
+    track trumpet {
+        instr trumpet
+        vol 75
+        G4:1 A4:1 C5:1
+    }
+
+    track bass {
+        instr acoustic_bass
+        vol 90
+        C2:1 G2:1 C2:1
+    }
+}
+```
+
+Instrumentos adicionais disponíveis para as pistas incluem `clarinet` (GM 71) e `acoustic_bass` (GM 32). O BPM é compartilhado pelo programa. O volume e o instrumento são independentes por pista. Os eventos são reunidos em um único arquivo MIDI, mantendo uma trilha MIDI para cada instrumento.
+
+Exemplo completo: `examples/space_cantina.music`.
+

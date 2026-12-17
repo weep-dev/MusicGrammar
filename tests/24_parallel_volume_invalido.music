@@ -1,0 +1,7 @@
+parallel {
+    track lead {
+        instr trumpet
+        vol 120
+        C5:1
+    }
+}

@@ -1,0 +1,13 @@
+tempo 140
+parallel {
+    track clarinet {
+        instr clarinet
+        vol 85
+        C5:0.5 E5:0.5 G5:1
+    }
+    track bass {
+        instr acoustic_bass
+        vol 90
+        C2:1 G2:1
+    }
+}

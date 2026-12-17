@@ -1,0 +1,12 @@
+parallel {
+    track lead {
+        instr trumpet
+        vol 80
+        C5:1
+    }
+    track lead {
+        instr piano
+        vol 80
+        E4:1
+    }
+}

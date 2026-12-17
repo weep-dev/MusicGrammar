@@ -812,6 +812,9 @@ class MusicVisualizer:
         if name == "MusicVariableNode":
             return f"Variável musical\n{node.name}"
 
+        if name == "TrackNode":
+            return f"Pista\\n{node.name}\\n{node.instrument}"
+
         if name == "VariableDeclarationNode":
             return f"Declaração\n{node.var_type} {node.name}"
 
